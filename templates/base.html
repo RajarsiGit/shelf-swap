@@ -1,0 +1,59 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Shelf Swap{% endblock %} · Borrow, don't buy</title>
+  <link rel="stylesheet" href="{% static 'vendor/pico.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <header class="container">
+    <nav>
+      <ul>
+        <li><a href="{% url 'items:list' %}" class="brand">📚 Shelf Swap</a></li>
+      </ul>
+      <ul>
+        <li><a href="{% url 'items:list' %}">Browse</a></li>
+        {% if user.is_authenticated %}
+          <li><a href="{% url 'items:create' %}">Lend something</a></li>
+          <li><a href="{% url 'items:mine' %}">My shelf</a></li>
+          <li>
+            <a href="{% url 'loans:list' %}{% if pending_request_count %}?tab=lending{% endif %}">
+              Loans{% if pending_request_count %} <span class="badge">{{ pending_request_count }}</span>{% endif %}
+            </a>
+          </li>
+          <li>
+            <details class="dropdown">
+              <summary>{{ user.display_name }}</summary>
+              <ul dir="rtl">
+                <li><a href="{{ user.get_absolute_url }}">Profile</a></li>
+                <li><a href="{% url 'accounts:edit_profile' %}">Edit profile</a></li>
+                <li>
+                  <form method="post" action="{% url 'accounts:logout' %}" class="inline">
+                    {% csrf_token %}<button type="submit" class="link">Log out</button>
+                  </form>
+                </li>
+              </ul>
+            </details>
+          </li>
+        {% else %}
+          <li><a href="{% url 'accounts:login' %}">Log in</a></li>
+          <li><a href="{% url 'accounts:signup' %}" role="button">Join</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    {% for message in messages %}
+      <article class="flash flash-{{ message.tags }}">{{ message }}</article>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="container">
+    <small>Shelf Swap — a neighbourhood lending library. Borrow, don't buy.</small>
+  </footer>
+</body>
+</html>

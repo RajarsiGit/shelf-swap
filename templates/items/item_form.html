@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{% if is_new %}Lend something{% else %}Edit {{ item.title }}{% endif %}{% endblock %}
+{% block content %}
+<article>
+  <header><h2>{% if is_new %}Put something on your shelf{% else %}Edit “{{ item.title }}”{% endif %}</h2></header>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      {% if field.name == "is_active" %}
+        <label>{{ field }} Show this item to neighbours <small class="muted">{{ field.help_text }}</small></label>
+      {% else %}
+        <label for="{{ field.id_for_label }}">{{ field.label }}
+          {{ field }}
+          {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+          {% for error in field.errors %}<small style="color:#d9534f">{{ error }}</small>{% endfor %}
+        </label>
+      {% endif %}
+    {% endfor %}
+    <button type="submit">{% if is_new %}Add to my shelf{% else %}Save changes{% endif %}</button>
+  </form>
+</article>
+{% endblock %}

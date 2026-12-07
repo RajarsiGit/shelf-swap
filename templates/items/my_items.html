@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}My shelf{% endblock %}
+{% block content %}
+<hgroup>
+  <h1>My shelf</h1>
+  <p>Everything you've offered to lend.</p>
+</hgroup>
+<p><a href="{% url 'items:create' %}" role="button">+ Add an item</a></p>
+{% if items %}
+  <div class="grid-cards">
+    {% for item in items %}{% include "items/_item_card.html" %}{% endfor %}
+  </div>
+{% else %}
+  <article><p>Your shelf is empty. What's sitting at home that a neighbour could use?</p></article>
+{% endif %}
+{% endblock %}

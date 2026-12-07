@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Join{% endblock %}
+{% block content %}
+<article style="max-width: 560px; margin: 0 auto;">
+  <header>
+    <h2>Join Shelf Swap</h2>
+    <p class="muted">Your neighbourhood helps neighbours find what's nearby. We never show your exact address.</p>
+  </header>
+  <form method="post">
+    {% csrf_token %}
+    {% include "accounts/_form_fields.html" %}
+    <button type="submit">Create account</button>
+  </form>
+  <footer>Already a member? <a href="{% url 'accounts:login' %}">Log in</a></footer>
+</article>
+{% endblock %}

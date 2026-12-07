@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<div class="detail">
+  <div>
+    {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.title }}">{% else %}<div class="card"><div class="thumb">📦</div></div>{% endif %}
+  </div>
+
+  <div>
+    <hgroup>
+      <h1>{{ item.title }}</h1>
+      <p>{{ item.category }} · {{ item.get_condition_display }} · lends for up to {{ item.max_loan_days }} day{{ item.max_loan_days|pluralize }}</p>
+    </hgroup>
+
+    <p>
+      {% if not item.is_active %}<span class="pill pill-hidden">Hidden from browsing</span>
+      {% elif item.is_on_loan %}<span class="pill pill-onloan">Currently on loan</span>
+      {% else %}<span class="pill pill-available">Available</span>{% endif %}
+    </p>
+
+    {% if item.description %}<p>{{ item.description|linebreaksbr }}</p>{% endif %}
+
+    <article>
+      <strong>Owner:</strong> <a href="{{ item.owner.get_absolute_url }}">{{ item.owner.display_name }}</a>
+      {% if item.owner.location %}<span class="muted"> · {{ item.owner.location }}</span>{% endif %}<br>
+      {% include "accounts/_trust.html" with trust=owner_trust %}
+    </article>
+
+    {% if is_owner %}
+      <div class="actions">
+        <a href="{% url 'items:update' item.pk %}" role="button" class="secondary">Edit</a>
+        <form method="post" action="{% url 'items:toggle' item.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="outline">{% if item.is_active %}Hide from browsing{% else %}Show in browsing{% endif %}</button>
+        </form>
+      </div>
+
+      <h3 style="margin-top: 2rem;">Requests &amp; loans</h3>
+      {% if loans %}
+        <table>
+          <thead><tr><th>Borrower</th><th>Dates</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for loan in loans %}
+            <tr>
+              <td><a href="{{ loan.get_absolute_url }}">{{ loan.borrower.display_name }}</a></td>
+              <td>{{ loan.start_date|date:"d M" }} → {{ loan.due_date|date:"d M" }}</td>
+              <td class="status-{{ loan.status }}">{{ loan.get_status_display }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="muted">No requests yet.</p>
+      {% endif %}
+
+    {% elif not user.is_authenticated %}
+      <a href="{% url 'accounts:login' %}?next={{ request.path }}" role="button">Log in to borrow</a>
+
+    {% elif existing_request %}
+      <article>
+        You have a <strong class="status-{{ existing_request.status }}">{{ existing_request.get_status_display|lower }}</strong>
+        request for this item. <a href="{{ existing_request.get_absolute_url }}">View it →</a>
+      </article>
+
+    {% elif request_form %}
+      <h3>Request to borrow</h3>
+      {% if item.is_on_loan %}<p class="muted">It's on loan right now, but you can still ask — the owner will see your request.</p>{% endif %}
+      <form method="post" action="{% url 'loans:request' item.pk %}">
+        {% csrf_token %}
+        {{ request_form.non_field_errors }}
+        <div class="grid">
+          <label>{{ request_form.start_date.label }} {{ request_form.start_date }} {{ request_form.start_date.errors }}</label>
+          <label>{{ request_form.due_date.label }} {{ request_form.due_date }}
+            <small>{{ request_form.due_date.help_text }}</small> {{ request_form.due_date.errors }}</label>
+        </div>
+        <label>{{ request_form.note.label }} {{ request_form.note }}</label>
+        <button type="submit">Send request</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

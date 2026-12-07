@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<article style="max-width: 440px; margin: 0 auto;">
+  <header><h2>Welcome back</h2></header>
+  <form method="post">
+    {% csrf_token %}
+    {% include "accounts/_form_fields.html" %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit">Log in</button>
+  </form>
+  <footer>New here? <a href="{% url 'accounts:signup' %}">Create an account</a></footer>
+</article>
+{% endblock %}

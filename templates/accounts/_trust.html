@@ -1,0 +1,7 @@
+{% if trust.score is None %}
+  <span class="pill">🌱 New member</span>
+{% else %}
+  <span class="pill" title="Blend of star ratings and on-time returns">🤝 {{ trust.label }} · {{ trust.score }}/5</span>
+  {% if trust.ratings_count %}<span class="muted"> · <span class="stars">★</span> {{ trust.avg_rating }} from {{ trust.ratings_count }} review{{ trust.ratings_count|pluralize }}</span>{% endif %}
+  {% if trust.on_time_rate is not None %}<span class="muted"> · {% widthratio trust.on_time_rate 1 100 %}% on-time returns</span>{% endif %}
+{% endif %}

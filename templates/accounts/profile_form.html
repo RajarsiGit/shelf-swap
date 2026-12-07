@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Edit profile{% endblock %}
+{% block content %}
+<article style="max-width: 560px; margin: 0 auto;">
+  <header><h2>Edit profile</h2></header>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% include "accounts/_form_fields.html" %}
+    <button type="submit">Save</button>
+  </form>
+</article>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load loan_extras humanize %}
+{% block title %}{{ loan.item.title }} · loan{% endblock %}
+{% block content %}
+<p><a href="{% url 'loans:list' %}{% if is_owner %}?tab=lending{% endif %}">← All loans</a></p>
+
+<div class="detail">
+  <div>
+    <hgroup>
+      <h1><a href="{{ loan.item.get_absolute_url }}">{{ loan.item.title }}</a></h1>
+      <p>
+        {% if is_owner %}Lending to{% else %}Borrowing from{% endif %}
+        <a href="{{ other.get_absolute_url }}">{{ other.display_name }}</a>
+        {% if other.location %}· {{ other.location }}{% endif %}
+      </p>
+    </hgroup>
+
+    <article>
+      <p style="margin:0">
+        <strong class="status-{{ loan.status }}">{{ loan.get_status_display }}</strong>
+        {% if loan.is_overdue %}<strong style="color:#d9534f"> · {{ loan.days_overdue }} day{{ loan.days_overdue|pluralize }} overdue</strong>
+        {% elif loan.status == 'borrowed' %}<span class="muted"> · due in {{ loan.days_left }} day{{ loan.days_left|pluralize }}</span>{% endif %}
+      </p>
+      <p class="muted" style="margin:.4rem 0 0">
+        Pick up {{ loan.start_date|date:"D d M" }} · return by {{ loan.due_date|date:"D d M Y" }}<br>
+        Requested {{ loan.created_at|naturaltime }}
+        {% if loan.handed_over_at %} · handed over {{ loan.handed_over_at|date:"d M" }}{% endif %}
+        {% if loan.returned_at %} · returned {{ loan.returned_at|date:"d M" }}{% if loan.returned_on_time %} ✅ on time{% else %} (late){% endif %}{% endif %}
+      </p>
+      {% if loan.note %}<blockquote style="margin-top:1rem">{{ loan.note|linebreaksbr }}</blockquote>{% endif %}
+    </article>
+
+    {% if actions %}
+      <div class="actions">
+        {% for action, label in actions %}
+          <form method="post" action="{% url 'loans:action' loan.pk action %}">
+            {% csrf_token %}
+            <button type="submit" class="{% if action == 'decline' or action == 'cancel' %}secondary outline{% endif %}">{{ label }}</button>
+          </form>
+        {% endfor %}
+      </div>
+      {% if is_owner and loan.status == 'requested' %}<p class="muted"><small>Approving will automatically decline other pending requests for this item.</small></p>{% endif %}
+    {% endif %}
+
+    {% if reviews or review_form %}
+      <h3 style="margin-top:2rem">Reviews</h3>
+      {% for review in reviews %}
+        <p><span class="stars">{{ review.rating|stars }}</span> <strong>{{ review.reviewer.display_name }}</strong>{% if review.comment %}: {{ review.comment }}{% endif %}</p>
+      {% endfor %}
+      {% if review_form %}
+        <form method="post" action="{% url 'loans:review' loan.pk %}">
+          {% csrf_token %}
+          <fieldset class="rating">
+            <legend>How was it lending/borrowing with {{ other.display_name }}?</legend>
+            {% for radio in review_form.rating %}<label>{{ radio.tag }} <span class="stars">{{ radio.choice_label }}</span></label>{% endfor %}
+          </fieldset>
+          {{ review_form.comment }}
+          <button type="submit">Leave review</button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  <div id="thread">
+    <h3>Messages</h3>
+    <article>
+      <div class="thread">
+        {% for msg in thread %}
+          <div class="bubble {% if msg.sender_id == user.pk %}mine{% else %}theirs{% endif %}">
+            {{ msg.body|linebreaksbr }}
+            <small>{{ msg.sender.display_name }} · {{ msg.created_at|naturaltime }}</small>
+          </div>
+        {% empty %}
+          <p class="muted">No messages yet. Agree on a pickup spot and time here.</p>
+        {% endfor %}
+      </div>
+      <form method="post" action="{% url 'loans:message' loan.pk %}" style="margin-top:1rem">
+        {% csrf_token %}
+        {{ message_form.body }}
+        <button type="submit">Send</button>
+      </form>
+    </article>
+  </div>
+</div>
+{% endblock %}

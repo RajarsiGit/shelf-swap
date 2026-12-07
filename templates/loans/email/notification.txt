@@ -1,0 +1,15 @@
+{% autoescape off %}Hi {{ recipient.first_name|default:recipient.username }},
+
+{% if event == "requested" %}{{ actor.display_name }} would like to borrow "{{ item.title }}" from {{ loan.start_date|date:"D d M" }} to {{ loan.due_date|date:"D d M" }}.{% if loan.note %}
+
+Their note: "{{ loan.note }}"{% endif %}
+
+Approve or decline here:{% elif event == "approve" %}Good news: {{ actor.display_name }} approved your request for "{{ item.title }}". Use the message thread to agree a pickup time:{% elif event == "decline" %}{% if auto %}"{{ item.title }}" has been lent to someone else for now, so your request was closed automatically.{% else %}{{ actor.display_name }} can't lend "{{ item.title }}" this time.{% endif %} There's plenty more on the shelf:{% elif event == "cancel" %}{{ actor.display_name }} cancelled their request for "{{ item.title }}". Nothing more to do:{% elif event == "hand_over" %}You've picked up "{{ item.title }}". Please return it by {{ loan.due_date|date:"D d M" }}. Details:{% elif event == "mark_returned" %}{{ actor.display_name }} confirmed "{{ item.title }}" is back. Thanks for borrowing responsibly! Leave a quick review:{% elif event == "message" %}{{ actor.display_name }} wrote about "{{ item.title }}":
+
+"{{ message.body }}"
+
+Reply here:{% elif event == "reminder_due" %}Friendly reminder: "{{ item.title }}" is due back on {{ loan.due_date|date:"D d M" }}. Coordinate the return here:{% elif event == "reminder_overdue" %}"{{ item.title }}" was due back on {{ loan.due_date|date:"D d M" }}. Please return it soon or message {{ item.owner.display_name }}:{% endif %}
+{{ url }}
+
+— Shelf Swap
+{% endautoescape %}

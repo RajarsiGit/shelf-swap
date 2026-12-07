@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load loan_extras humanize %}
+{% block title %}{{ member.display_name }}{% endblock %}
+{% block content %}
+<article>
+  <div style="display:flex; gap:1.25rem; align-items:center;">
+    {% if member.avatar %}
+      <img src="{{ member.avatar.url }}" alt="" style="width:84px;height:84px;border-radius:50%;object-fit:cover;">
+    {% else %}
+      <div style="font-size:3rem;">🙂</div>
+    {% endif %}
+    <div>
+      <h2 style="margin-bottom:.25rem;">{{ member.display_name }}</h2>
+      <div class="muted">@{{ member.username }}{% if member.location %} · {{ member.location }}{% endif %} · member since {{ member.date_joined|date:"M Y" }}</div>
+      <div style="margin-top:.4rem;">{% include "accounts/_trust.html" %}</div>
+    </div>
+  </div>
+  {% if member.bio %}<p style="margin-top:1rem;">{{ member.bio }}</p>{% endif %}
+  {% if member == user %}<a href="{% url 'accounts:edit_profile' %}">Edit profile</a>{% endif %}
+</article>
+
+<h3>On {{ member.first_name|default:member.username }}'s shelf</h3>
+{% if items %}
+  <div class="grid-cards">{% for item in items %}{% include "items/_item_card.html" %}{% endfor %}</div>
+{% else %}
+  <p class="muted">Nothing listed yet.</p>
+{% endif %}
+
+<h3 style="margin-top:2rem;">Reviews</h3>
+{% for review in reviews %}
+  <article>
+    <span class="stars">{{ review.rating|stars }}</span>
+    <strong>{{ review.reviewer.display_name }}</strong>
+    <span class="muted">· {{ review.loan.item.title }} · {{ review.created_at|naturaltime }}</span>
+    {% if review.comment %}<p style="margin:.4rem 0 0;">{{ review.comment }}</p>{% endif %}
+  </article>
+{% empty %}
+  <p class="muted">No reviews yet.</p>
+{% endfor %}
+{% endblock %}

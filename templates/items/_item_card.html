@@ -1,0 +1,18 @@
+<article class="card">
+  <a href="{{ item.get_absolute_url }}">
+    <div class="thumb">
+      {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy">{% else %}📦{% endif %}
+    </div>
+    <div class="body">
+      <h3>{{ item.title }}</h3>
+      <div class="muted">{{ item.category }} · {{ item.get_condition_display }}</div>
+      {% if show_owner %}<div class="muted">by {{ item.owner.display_name }}{% if item.owner.neighbourhood %} · {{ item.owner.neighbourhood }}{% endif %}</div>{% endif %}
+      <p style="margin: .5rem 0 0;">
+        {% if not item.is_active %}<span class="pill pill-hidden">Hidden</span>
+        {% elif item.is_on_loan %}<span class="pill pill-onloan">On loan</span>
+        {% else %}<span class="pill pill-available">Available</span>{% endif %}
+        <span class="muted">· up to {{ item.max_loan_days }} day{{ item.max_loan_days|pluralize }}</span>
+      </p>
+    </div>
+  </a>
+</article>

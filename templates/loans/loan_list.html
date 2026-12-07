@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Loans{% endblock %}
+{% block content %}
+<h1>Loans</h1>
+
+<p class="tabs">
+  <a href="?tab=borrowing&show={{ show }}" class="{% if tab == 'borrowing' %}active{% endif %}">Things I'm borrowing</a>
+  <a href="?tab=lending&show={{ show }}" class="{% if tab == 'lending' %}active{% endif %}">
+    Things I'm lending{% if pending_request_count %} <span class="badge">{{ pending_request_count }}</span>{% endif %}
+  </a>
+  <span class="muted">|</span>
+  <a href="?tab={{ tab }}&show=open" class="{% if show == 'open' %}active{% endif %}">Open</a>
+  <a href="?tab={{ tab }}&show=all" class="{% if show == 'all' %}active{% endif %}">All</a>
+</p>
+
+{% if loans %}
+<figure>
+  <table>
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>{% if tab == 'lending' %}Borrower{% else %}Owner{% endif %}</th>
+        <th>Dates</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for loan in loans %}
+      <tr>
+        <td><a href="{{ loan.get_absolute_url }}">{{ loan.item.title }}</a></td>
+        <td>{% if tab == 'lending' %}{{ loan.borrower.display_name }}{% else %}{{ loan.item.owner.display_name }}{% endif %}</td>
+        <td>{{ loan.start_date|date:"d M" }} → {{ loan.due_date|date:"d M" }}</td>
+        <td class="status-{{ loan.status }}">
+          {{ loan.get_status_display }}
+          {% if loan.is_overdue %}<strong style="color:#d9534f"> · overdue</strong>{% endif %}
+          {% if tab == 'lending' and loan.status == 'requested' %}<span class="badge">needs reply</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</figure>
+{% else %}
+  <article>
+    {% if tab == 'lending' %}No one has asked to borrow your things yet{% else %}You haven't borrowed anything yet{% endif %}{% if show == 'open' %} (showing open loans only){% endif %}.
+    <a href="{% url 'items:list' %}">Browse items →</a>
+  </article>
+{% endif %}
+{% endblock %}
